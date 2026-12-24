@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if rows %}{{ red.name }} vs {{ blue.name }}{% else %}Tale of the Tape{% endif %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  {% if demo %}
+  <p class="demo">Demo mode: these fighters are made up. Add an API key to see real ones.</p>
+  {% endif %}
+
+  <main>
+    <h1><a href="/">Tale of the Tape</a></h1>
+
+    <form action="/" method="get">
+      <label class="red">Red corner
+        <input name="red" value="{{ red_name }}" placeholder="Full name" maxlength="80" required list="names" autocomplete="off">
+      </label>
+      <label class="blue">Blue corner
+        <input name="blue" value="{{ blue_name }}" placeholder="Full name" maxlength="80" required list="names" autocomplete="off">
+      </label>
+      <button>Compare</button>
+      <datalist id="names">{% for name in demo_names %}<option value="{{ name }}">{% endfor %}</datalist>
+    </form>
+
+    {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+    {% if rows %}
+    <table>
+      <thead>
+        <tr>
+          {% for side, fighter in (("red", red), ("blue", blue)) %}
+          {% if side == "blue" %}<td class="versus">vs</td>{% endif %}
+          <th class="{{ side }}" scope="col">
+            <span class="name">{{ fighter.name }}</span>
+            {% if fighter.record %}<span class="record">{{ fighter.record }}</span>{% endif %}
+            <span class="details">{{ fighter.details | join(", ") }}</span>
+          </th>
+          {% endfor %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr>
+          <td class="red {{ 'edge' if row.edge == 'red' }}">
+            <span class="value">{{ row.red }}{% if row.edge == "red" %}<span class="hidden"> (edge)</span>{% endif %}</span>
+            <span class="track"><span class="bar" style="width: {{ row.red_bar }}%"></span></span>
+          </td>
+          <th scope="row">{{ row.label }}{% if row.note %}<small>{{ row.note }}</small>{% endif %}</th>
+          <td class="blue {{ 'edge' if row.edge == 'blue' }}">
+            <span class="value">{{ row.blue }}{% if row.edge == "blue" %}<span class="hidden"> (edge)</span>{% endif %}</span>
+            <span class="track"><span class="bar" style="width: {{ row.blue_bar }}%"></span></span>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p class="key">Solid bar means that fighter has the edge.</p>
+    {% elif demo %}
+    <p class="hint">Try <a href="/?red=Danny+Voltage&amp;blue=Marcus+Granite">Danny Voltage vs Marcus Granite</a>.</p>
+    {% else %}
+    <p class="hint">Enter two fighters to see how they match up.</p>
+    {% endif %}
+  </main>
+
+  <footer>{% if not demo %}Stats from <a href="https://citoapi.com">Cito API</a>. {% endif %}Fan project, not affiliated with the UFC.</footer>
+</body>
+</html>
